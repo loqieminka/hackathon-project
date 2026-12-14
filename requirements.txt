@@ -1,0 +1,9 @@
+# Gaivota Order Desk — Backend Requirements
+# Core logic (prompts, db, safety, tools, llm, tts, pipeline) uses Python stdlib only.
+fastapi>=0.115.0
+uvicorn>=0.32.0
+pydantic>=2.9.0
+# Production Postgres/Supabase driver:
+psycopg2-binary>=2.9.9
+# Testing:
+pytest>=8.0.0

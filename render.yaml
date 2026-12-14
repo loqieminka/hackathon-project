@@ -2,7 +2,7 @@ services:
   - type: web
     name: gaivota-order-desk
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /health
     envVars:
       - key: GEMINI_API_KEY
