@@ -5,7 +5,7 @@ services:
     plan: free
     healthCheckPath: /health
     envVars:
-      - key: GEMINI_API_KEY
+      - key: AI_NIGHT_KEY
         sync: false
       - key: DATABASE_URL
         sync: false
@@ -15,10 +15,12 @@ services:
         sync: false
       - key: ELEVENLABS_API_KEY
         sync: false
-      - key: GEMINI_MODEL
-        value: gemini-3.5-flash
-      - key: GEMINI_CLASSIFIER_MODEL
-        value: gemini-3.5-flash-lite
+      - key: LLM_BASE_URL
+        value: https://entity-contained-mardi-carey.trycloudflare.com/llm/v1
+      - key: LLM_MODEL
+        value: kimi
+      - key: LLM_CLASSIFIER_MODEL
+        value: deepseek
       - key: ELEVENLABS_VOICE_ID
         value: II57mSZ4wfjeSQ1Za21Q
       - key: ELEVENLABS_MODEL_ID

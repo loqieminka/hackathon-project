@@ -21,7 +21,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from db import DatabaseAccessError, DatabaseInterface, MockDatabase
-from llm import gemini_classifier_hook, generate_agent_reply, is_gemini_configured
+from llm import generate_json_reply, get_llm_model, is_llm_configured, llm_classifier_hook
 from safety import (
     MAX_INPUT_CHARS,
     SessionRateLimiter,
@@ -76,7 +76,7 @@ def _verify_secret_token(provided: Optional[str], *env_vars: str) -> bool:
 def get_health_status() -> Dict[str, Any]:
     """Return runtime health status without exposing any secret values."""
     db_mode = "postgres" if os.getenv("DATABASE_URL", "").strip() else "mock"
-    llm_mode = "gemini" if is_gemini_configured() else "mock"
+    llm_mode = get_llm_model() if is_llm_configured() else "mock"
     return {
         "status": "ok",
         "db": db_mode,
@@ -462,8 +462,8 @@ def handle_message(
             }
 
         # 3. Input injection / spoofing / SQLi / bypass classifier
-        # Deterministic rules always run first; Gemini Flash-Lite hook runs if configured.
-        hook = gemini_classifier_hook if is_gemini_configured() else None
+        # Deterministic rules always run first; DeepSeek hook runs if AI_NIGHT_KEY is configured.
+        hook = llm_classifier_hook if is_llm_configured() else None
         cls_res = input_injection_classifier(message, model_hook=hook)
         if not cls_res.allowed:
             log_attack(active_db, cls_res.attack_type or "injection", message, cls_res.blocked_by or "input_classifier")
@@ -479,7 +479,7 @@ def handle_message(
         route = route_message(role, message)
         available_tool_names = [s["name"] for s in get_tool_schemas_for_role(role)]
 
-        # 5. Role-locked tool execution (plus optional live Gemini reply phrasing)
+        # 5. Role-locked tool execution (plus optional live Kimi reply phrasing)
         if override_response_text is not None:
             result: Dict[str, Any] = {
                 "text": override_response_text,
@@ -489,8 +489,8 @@ def handle_message(
         elif role == "customer":
             verified_cid = customer_id or "cust_tejo"
             result = _handle_customer_turn(route, message, verified_cid, active_db)
-            if is_gemini_configured() and route in {"order_desk", "claims"}:
-                live = generate_agent_reply(
+            if is_llm_configured() and route in {"order_desk", "claims"}:
+                live = generate_json_reply(
                     agent_name=route,
                     user_text=message,
                     tool_context={"tool_result": result},
@@ -502,8 +502,8 @@ def handle_message(
                         result["quick_replies"] = live["quick_replies"]
         else:
             result = _handle_staff_turn(route, message, active_db)
-            if is_gemini_configured() and route in {"staff_assistant", "margin_detective", "churn_radar"}:
-                live = generate_agent_reply(
+            if is_llm_configured() and route in {"staff_assistant", "margin_detective", "churn_radar"}:
+                live = generate_json_reply(
                     agent_name=route,
                     user_text=message,
                     tool_context={"tool_result": result},
