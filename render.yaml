@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: gaivota-order-desk
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: STAFF_AUTH_TOKEN
+        sync: false
+      - key: MANAGER_APPROVAL_TOKEN
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: GEMINI_CLASSIFIER_MODEL
+        value: gemini-3.5-flash-lite
+      - key: ELEVENLABS_VOICE_ID
+        value: II57mSZ4wfjeSQ1Za21Q
+      - key: ELEVENLABS_MODEL_ID
+        value: eleven_flash_v2_5
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://lovable.dev,http://localhost:5173,http://localhost:3000
